@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Feliz Cumpleaños</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #1a0a02;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .confetti-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.12;
+  }
+
+  .card {
+    background: linear-gradient(160deg, #2d0f00 0%, #1a0600 100%);
+    border: 1.5px solid #c8861a;
+    border-radius: 24px;
+    width: 340px;
+    padding: 32px 28px 36px;
+    position: relative;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(200,134,26,0.15), inset 0 0 40px rgba(200,134,26,0.04);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 18px;
+    border: 0.5px solid rgba(200,134,26,0.2);
+    pointer-events: none;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #c8861a;
+    color: #1a0600;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: #f5d98a;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  h1 span {
+    color: #c8861a;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(245,217,138,0.5);
+    letter-spacing: 1px;
+    margin-bottom: 28px;
+  }
+
+  .scratch-wrapper {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23c8861a' opacity='0.8'/%3E%3C/svg%3E") 16 16, crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .reveal {
+    background: linear-gradient(135deg, #1a0600 0%, #2d0f00 100%);
+    border: 1px solid rgba(200,134,26,0.25);
+    border-radius: 16px;
+    padding: 28px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .reveal-icon {
+    font-size: 48px;
+    line-height: 1;
+    filter: drop-shadow(0 0 12px rgba(200,134,26,0.6));
+  }
+
+  .reveal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #f5d98a;
+    line-height: 1.2;
+  }
+
+  .reveal-name {
+    font-size: 26px;
+    font-weight: 700;
+    color: #c8861a;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.5px;
+  }
+
+  .reveal-detail {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .reveal-detail span {
+    font-size: 14px;
+    color: rgba(245,217,138,0.75);
+    letter-spacing: 0.5px;
+  }
+
+  .reveal-detail strong {
+    font-size: 16px;
+    color: #f5d98a;
+    font-weight: 500;
+  }
+
+  .reveal-link {
+    margin-top: 10px;
+    display: inline-block;
+    color: #c8861a;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(200,134,26,0.4);
+    padding-bottom: 2px;
+    text-transform: uppercase;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+  }
+
+  .hint {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 1;
+    transition: opacity 0.5s;
+  }
+
+  .hint.hidden { opacity: 0; pointer-events: none; }
+
+  .hint-line {
+    flex: 1;
+    height: 0.5px;
+    background: rgba(200,134,26,0.3);
+  }
+
+  .hint-text {
+    font-size: 11px;
+    color: rgba(200,134,26,0.6);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .fireworks {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti-bg" id="confettiBg"></div>
+<div class="fireworks" id="fireworks"></div>
+
+<div class="card">
+  <div class="tag">Tu regalo 🎂</div>
+  <h1>Feliz<br><span>Cumple</span></h1>
+  <p class="subtitle">Rasca para descubrir tu sorpresa</p>
+
+  <div class="scratch-wrapper" id="scratchWrapper">
+    <div class="reveal" id="reveal">
+      <div class="reveal-icon">🌮</div>
+      <div class="reveal-title">Te invitamos a comer en</div>
+      <div class="reveal-name">Barracuda MX</div>
+      <div class="reveal-detail">
+        <span>📅 Mañana, 21 de abril</span>
+        <strong>🕐 13:30h</strong>
+        <span style="font-size:11px; opacity:0.6; margin-top:4px;">Cocina del Pacífico Mexicano · Madrid</span>
+      </div>
+      <a class="reveal-link" href="https://barracudamx.es" target="_blank">barracudamx.es ↗</a>
+    </div>
+    <canvas id="scratchCanvas"></canvas>
+  </div>
+
+  <div class="hint" id="hint">
+    <div class="hint-line"></div>
+    <span class="hint-text">✦ rásca aquí ✦</span>
+    <div class="hint-line"></div>
+  </div>
+</div>
+
+<script>
+const wrapper = document.getElementById('scratchWrapper');
+const canvas = document.getElementById('scratchCanvas');
+const ctx = canvas.getContext('2d');
+const hint = document.getElementById('hint');
+const fireworks = document.getElementById('fireworks');
+
+function initCanvas() {
+  const rect = wrapper.getBoundingClientRect();
+  const revealEl = document.getElementById('reveal');
+  const revealRect = revealEl.getBoundingClientRect();
+  canvas.width = revealRect.width;
+  canvas.height = revealRect.height;
+  canvas.style.width = revealRect.width + 'px';
+  canvas.style.height = revealRect.height + 'px';
+
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, '#8B5A00');
+  grad.addColorStop(0.3, '#C8861A');
+  grad.addColorStop(0.6, '#A36A10');
+  grad.addColorStop(1, '#7A4800');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.15)';
+  for (let i = 0; i < 80; i++) {
+    ctx.beginPath();
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height;
+    ctx.arc(x, y, Math.random() * 2 + 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = 'rgba(255,220,120,0.08)';
+  for (let i = 0; i < 5; i++) {
+    ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 60 + 20, 1);
+  }
+
+  ctx.font = 'bold 18px DM Sans';
+  ctx.fillStyle = 'rgba(26,6,0,0.4)';
+  ctx.textAlign = 'center';
+  const msgs = ['✦ RASCA ✦', '🌶 TU SORPRESA 🌶', '✦ RASCA ✦'];
+  msgs.forEach((m, i) => {
+    ctx.fillText(m, canvas.width / 2, 45 + i * (canvas.height / 3.5));
+  });
+}
+
+let isDrawing = false;
+let totalPixels = 0;
+let scratchedPixels = 0;
+let revealed = false;
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  if (e.touches) {
+    return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+  }
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function scratch(x, y) {
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(x, y, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  hint.classList.add('hidden');
+  checkReveal();
+}
+
+function checkReveal() {
+  if (revealed) return;
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = imageData.data;
+  let cleared = 0;
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] < 128) cleared++;
+  }
+  const total = canvas.width * canvas.height;
+  if (cleared / total > 0.45) {
+    revealed = true;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.pointerEvents = 'none';
+    launchFireworks();
+  }
+}
+
+canvas.addEventListener('mousedown', e => { isDrawing = true; scratch(...Object.values(getPos(e))); });
+canvas.addEventListener('mousemove', e => { if (isDrawing) scratch(...Object.values(getPos(e))); });
+canvas.addEventListener('mouseup', () => isDrawing = false);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing = true; const p = getPos(e); scratch(p.x, p.y); }, { passive: false });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); if (isDrawing) { const p = getPos(e); scratch(p.x, p.y); } }, { passive: false });
+canvas.addEventListener('touchend', () => isDrawing = false);
+
+function launchFireworks() {
+  const colors = ['#c8861a', '#f5d98a', '#ff6b35', '#ffd700', '#ff4500'];
+  for (let burst = 0; burst < 6; burst++) {
+    setTimeout(() => {
+      const cx = 20 + Math.random() * 60;
+      const cy = 10 + Math.random() * 70;
+      for (let i = 0; i < 18; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark';
+        spark.style.background = colors[Math.floor(Math.random() * colors.length)];
+        spark.style.left = cx + 'vw';
+        spark.style.top = cy + 'vh';
+        fireworks.appendChild(spark);
+        const angle = (i / 18) * Math.PI * 2;
+        const dist = 80 + Math.random() * 120;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        spark.animate([
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0)`, opacity: 0 }
+        ], { duration: 800 + Math.random() * 400, easing: 'cubic-bezier(0.2,0.8,0.4,1)', fill: 'forwards' })
+        .onfinish = () => spark.remove();
+      }
+    }, burst * 250);
+  }
+}
+
+const bg = document.getElementById('confettiBg');
+for (let i = 0; i < 12; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot';
+  d.style.cssText = `width:${40+Math.random()*80}px;height:${40+Math.random()*80}px;background:#c8861a;left:${Math.random()*100}%;top:${Math.random()*100}%;`;
+  bg.appendChild(d);
+}
+
+window.addEventListener('load', initCanvas);
+setTimeout(initCanvas, 100);
+</script>
+</body>
+</html>
